@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Test de Inteligencias Múltiples</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f6fb;min-height:100vh;padding:1.5rem 1rem;}
+.wrap{max-width:620px;margin:0 auto;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* INICIO */
+.inicio-top{background:#185FA5;border-radius:16px 16px 0 0;padding:2.5rem 2rem 2rem;text-align:center;}
+.inicio-top h1{color:#E6F1FB;font-size:24px;font-weight:600;margin-bottom:.4rem;}
+.inicio-top p{color:#85B7EB;font-size:13px;}
+.inicio-body{background:#fff;border-radius:0 0 16px 16px;border:1px solid #dde3ef;border-top:none;padding:1.5rem 2rem 2rem;margin-bottom:1rem;}
+.field-lbl{font-size:12px;color:#666;margin-bottom:6px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.name-inp{width:100%;padding:11px 14px;border:1.5px solid #dde3ef;border-radius:10px;font-size:15px;color:#1a1a2e;outline:none;transition:border-color .2s;}
+.name-inp:focus{border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,.1);}
+.info-strip{display:flex;gap:.75rem;margin:1rem 0;}
+.stat-box{flex:1;text-align:center;background:#f4f6fb;border-radius:10px;padding:.75rem .5rem;}
+.stat-num{font-size:22px;font-weight:700;color:#185FA5;}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+.start-btn{width:100%;padding:13px;background:#185FA5;border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;}
+.start-btn:hover{background:#378ADD;}
+.hist-link{width:100%;padding:10px;background:transparent;border:1.5px solid #dde3ef;border-radius:10px;color:#666;font-size:13px;cursor:pointer;margin-top:.6rem;transition:all .15s;}
+.hist-link:hover{border-color:#185FA5;color:#185FA5;}
+
+/* QUIZ */
+.quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+.q-counter{font-size:13px;color:#888;}
+.q-counter span{color:#1a1a2e;font-weight:600;}
+.skip-btn{font-size:13px;color:#aaa;background:none;border:none;cursor:pointer;padding:4px 8px;}
+.skip-btn:hover{color:#555;}
+.prog-bar{height:4px;background:#e0e4ef;border-radius:4px;margin-bottom:1.25rem;overflow:hidden;}
+.prog-inner{height:100%;background:#185FA5;border-radius:4px;transition:width .4s ease;}
+.q-card{background:#fff;border:1px solid #dde3ef;border-radius:14px;padding:2rem;margin-bottom:.75rem;min-height:160px;display:flex;flex-direction:column;justify-content:center;}
+.q-cat-pill{display:inline-block;font-size:11px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:1rem;width:fit-content;}
+.q-text{font-size:17px;color:#1a1a2e;line-height:1.55;font-weight:400;}
+.answer-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;}
+.ans-btn{padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1.5px solid #dde3ef;background:#fff;color:#555;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.ans-btn:hover{transform:translateY(-1px);}
+.ans-btn.sel-v{background:#E6F1FB;border-color:#185FA5;color:#0C447C;}
+.ans-btn.sel-f{background:#FCEBEB;border-color:#A32D2D;color:#791F1F;}
+.chk{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chk-v{background:#185FA5;}
+.chk-v::after{content:'';display:block;width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);}
+.chk-f{background:#A32D2D;color:#fff;font-size:14px;line-height:1;}
+.nav-row{display:flex;gap:.5rem;}
+.back-btn{padding:10px 18px;border-radius:10px;background:#fff;border:1.5px solid #dde3ef;color:#666;font-size:14px;cursor:pointer;transition:all .15s;}
+.back-btn:hover{border-color:#185FA5;color:#185FA5;}
+.next-btn{flex:1;padding:12px;border-radius:10px;background:#185FA5;border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;}
+.next-btn:hover{background:#378ADD;}
+.next-btn:disabled{background:#c8d4e8;cursor:default;}
+
+/* RESULTADOS */
+.res-header{background:#0C447C;border-radius:16px;padding:2rem;text-align:center;margin-bottom:1rem;}
+.res-header h2{color:#E6F1FB;font-size:22px;font-weight:700;margin-bottom:4px;}
+.res-header p{color:#85B7EB;font-size:13px;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem;}
+.res-cat{background:#fff;border:1px solid #dde3ef;border-radius:12px;padding:1rem;}
+.res-cat.top1{grid-column:1/-1;border-width:2px;}
+.res-cat-head{display:flex;align-items:center;gap:8px;margin-bottom:.5rem;}
+.res-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.res-name{font-size:14px;font-weight:600;color:#1a1a2e;}
+.res-sub{font-size:11px;color:#888;margin-top:2px;}
+.res-bar-bg{height:6px;background:#f0f2f8;border-radius:3px;overflow:hidden;margin-top:.5rem;}
+.res-bar{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.16,1,.3,1);}
+.summary-box{background:#f4f6fb;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;font-size:13.5px;color:#444;line-height:1.75;border-left:3px solid #185FA5;}
+.summary-box strong{color:#1a1a2e;}
+.res-actions{display:flex;gap:.5rem;margin-bottom:1.5rem;}
+.redo-btn{flex:1;padding:12px;border-radius:10px;background:#fff;border:1.5px solid #dde3ef;color:#666;font-size:14px;cursor:pointer;transition:all .15s;}
+.redo-btn:hover{border-color:#185FA5;color:#185FA5;}
+.hist-btn2{flex:1;padding:12px;border-radius:10px;background:#185FA5;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;}
+.hist-btn2:hover{background:#378ADD;}
+
+/* HISTORIAL */
+.hist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.hist-header h2{font-size:18px;font-weight:700;color:#1a1a2e;}
+.back-hist{font-size:13px;color:#666;background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;}
+.back-hist:hover{background:#e8ecf5;}
+.hist-card{background:#fff;border:1px solid #dde3ef;border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;}
+.hist-name{font-size:15px;font-weight:600;color:#1a1a2e;}
+.hist-date{font-size:11px;color:#aaa;margin-top:2px;}
+.hist-top3{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+.hist-pill{font-size:11px;padding:3px 10px;border-radius:99px;background:#E6F1FB;color:#0C447C;}
+.del-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:18px;padding:2px 6px;border-radius:6px;flex-shrink:0;}
+.del-btn:hover{color:#E24B4A;background:#FCEBEB;}
+.hist-empty{text-align:center;padding:2.5rem;color:#aaa;font-size:14px;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .35s ease forwards;}
+
+@media(max-width:480px){
+  .res-grid{grid-template-columns:1fr;}
+  .res-cat.top1{grid-column:1;}
+  .inicio-body{padding:1.25rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- INICIO -->
+<div class="screen active" id="s-inicio">
+  <div class="inicio-top">
+    <h1>Inteligencias Múltiples</h1>
+    <p>Descubre tus talentos y habilidades naturales</p>
+  </div>
+  <div class="inicio-body">
+    <label class="field-lbl" for="nom">Tu nombre completo</label>
+    <input class="name-inp" type="text" id="nom" placeholder="Escribe tu nombre..."/>
+    <div class="info-strip">
+      <div class="stat-box"><div class="stat-num">35</div><div class="stat-lbl">Preguntas</div></div>
+      <div class="stat-box"><div class="stat-num">7</div><div class="stat-lbl">Categorías</div></div>
+      <div class="stat-box"><div class="stat-num">~5'</div><div class="stat-lbl">Duración</div></div>
+    </div>
+    <button class="start-btn" onclick="iniciar()">Comenzar test</button>
+    <button class="hist-link" onclick="verHist()">Ver historial de resultados</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="s-quiz">
+  <div class="quiz-top">
+    <span class="q-counter">Pregunta <span id="q-num">1</span> de 35</span>
+    <button class="skip-btn" onclick="saltar()">Omitir →</button>
+  </div>
+  <div class="prog-bar"><div class="prog-inner" id="prog" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-cat-pill" id="q-pill"></div>
+    <div class="q-text" id="q-txt"></div>
+  </div>
+  <div class="answer-row">
+    <button class="ans-btn" id="btn-v" onclick="responder('V')">
+      <span class="chk chk-v"></span> Verdadero
+    </button>
+    <button class="ans-btn" id="btn-f" onclick="responder('F')">
+      <span class="chk chk-f">✕</span> Falso
+    </button>
+  </div>
+  <div class="nav-row">
+    <button class="back-btn" onclick="anterior()">← Atrás</button>
+    <button class="next-btn" id="btn-sig" onclick="siguiente()" disabled>Siguiente →</button>
+  </div>
+</div>
+
+<!-- RESULTADOS -->
+<div class="screen" id="s-res">
+  <div class="res-header">
+    <h2>Tus resultados</h2>
+    <p id="res-sub">—</p>
+  </div>
+  <div class="res-grid" id="res-grid"></div>
+  <div class="summary-box" id="res-summary"></div>
+  <div class="res-actions">
+    <button class="redo-btn" onclick="reiniciar()">Repetir test</button>
+    <button class="hist-btn2" onclick="verHist()">Ver historial</button>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="screen" id="s-hist">
+  <div class="hist-header">
+    <h2>Historial de resultados</h2>
+    <button class="back-hist" onclick="cerrarHist()">← Volver</button>
+  </div>
+  <div id="hist-content"></div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+
+const preguntas = [
+  "Prefiero hacer un mapa que explicarle a alguien cómo tiene que llegar.",
+  "Si estoy enojado(a) o contento(a) generalmente sé exactamente por qué.",
+  "Sé tocar (o antes sabía tocar) un instrumento musical.",
+  "Asocio la música con mis estados de ánimo.",
+  "Puedo sumar o multiplicar mentalmente con mucha rapidez.",
+  "Puedo ayudar a un amigo a manejar sus sentimientos porque yo lo pude hacer antes en relación a sentimientos parecidos.",
+  "Me gusta trabajar con calculadoras y computadores.",
+  "Aprendo rápido a bailar un ritmo nuevo.",
+  "No me es difícil decir lo que pienso en el curso de una discusión o debate.",
+  "Disfruto de una buena charla, discurso o sermón.",
+  "Siempre distingo el norte del sur, esté donde esté.",
+  "Me gusta reunir grupos de personas en una fiesta o en un evento especial.",
+  "La vida me parece vacía sin música.",
+  "Siempre entiendo los gráficos que vienen en las instrucciones de equipos o instrumentos.",
+  "Me gusta hacer rompecabezas y entretenerme con juegos electrónicos.",
+  "Me fue fácil aprender a andar en bicicleta (o patines).",
+  "Me enojo cuando oigo una discusión o una afirmación que parece ilógica.",
+  "Soy capaz de convencer a otros que sigan mis planes.",
+  "Tengo buen sentido de equilibrio y coordinación.",
+  "Con frecuencia veo configuraciones y relaciones entre números con más rapidez y facilidad que otros.",
+  "Me gusta construir modelos (o hacer esculturas).",
+  "Tengo agudeza para encontrar el significado de las palabras.",
+  "Puedo mirar un objeto de una manera y con la misma facilidad verlo desde otro ángulo.",
+  "Con frecuencia hago la conexión entre una pieza de música y algún evento de mi vida.",
+  "Me gusta trabajar con números y figuras.",
+  "Me gusta sentarme silenciosamente y reflexionar sobre mis sentimientos íntimos.",
+  "Con sólo mirar la forma de construcciones y estructuras me siento a gusto.",
+  "Me gusta tararear, silbar y cantar en la ducha o cuando estoy solo(a).",
+  "Soy bueno(a) para el atletismo.",
+  "Me gusta escribir cartas detalladas a mis amigos.",
+  "Generalmente me doy cuenta de la expresión que tengo en la cara.",
+  "Me doy cuenta de las expresiones en la cara de otras personas.",
+  "Me mantengo en contacto con mis estados de ánimo. No me cuesta identificarlos.",
+  "Me doy cuenta de los estados de ánimo de otros.",
+  "Me doy cuenta bastante bien de lo que otros piensan de mí."
+];
+
+const cats = [
+  {nombre:"Verbal",       full:"Verbal / Lingüística",    qs:[9,10,22,30],       color:"#185FA5", bg:"#E6F1FB", txt:"#0C447C", lbl:"A"},
+  {nombre:"Lógica",       full:"Lógico-matemática",        qs:[5,7,17,20,25],     color:"#0F6E56", bg:"#E1F5EE", txt:"#085041", lbl:"∑"},
+  {nombre:"Espacial",     full:"Visual / Espacial",         qs:[1,11,14,15,23,27], color:"#534AB7", bg:"#EEEDFE", txt:"#3C3489", lbl:"◈"},
+  {nombre:"Corporal",     full:"Kinestésica / Corporal",    qs:[8,16,19,21,29],    color:"#993C1D", bg:"#FAECE7", txt:"#712B13", lbl:"K"},
+  {nombre:"Musical",      full:"Musical / Rítmica",         qs:[3,4,13,24,28],    color:"#854F0B", bg:"#FAEEDA", txt:"#633806", lbl:"♪"},
+  {nombre:"Intrapersonal",full:"Intrapersonal",              qs:[2,6,26,31,33],    color:"#3B6D11", bg:"#EAF3DE", txt:"#27500A", lbl:"I"},
+  {nombre:"Interpersonal",full:"Interpersonal",              qs:[12,18,32,34,35],  color:"#993556", bg:"#FBEAF0", txt:"#72243E", lbl:"P"}
+];
+
+const resp = new Array(35).fill(null);
+let cur = 0;
+
+function getCat(idx){ return cats.find(c=>c.qs.includes(idx+1))||cats[0]; }
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function iniciar(){
+  const n=document.getElementById('nom').value.trim();
+  if(!n){document.getElementById('nom').focus();showToast('Escribe tu nombre primero');return;}
+  cur=0; resp.fill(null);
+  renderQ(); goScreen('s-quiz');
+}
+
+function renderQ(){
+  const cat=getCat(cur);
+  document.getElementById('q-num').textContent=cur+1;
+  document.getElementById('prog').style.width=Math.round((cur/35)*100)+'%';
+  const pill=document.getElementById('q-pill');
+  pill.style.background=cat.bg; pill.style.color=cat.txt; pill.textContent=cat.full;
+  document.getElementById('q-txt').textContent=preguntas[cur];
+  const v=resp[cur];
+  document.getElementById('btn-v').className='ans-btn'+(v==='V'?' sel-v':'');
+  document.getElementById('btn-f').className='ans-btn'+(v==='F'?' sel-f':'');
+  const sig=document.getElementById('btn-sig');
+  sig.disabled=(v===null);
+  sig.textContent=cur===34?'Ver resultados ✓':'Siguiente →';
+}
+
+function responder(val){
+  resp[cur]=val;
+  document.getElementById('btn-v').className='ans-btn'+(val==='V'?' sel-v':'');
+  document.getElementById('btn-f').className='ans-btn'+(val==='F'?' sel-f':'');
+  document.getElementById('btn-sig').disabled=false;
+}
+
+function siguiente(){ if(resp[cur]===null)return; if(cur===34){calcular();return;} cur++;renderQ(); }
+function anterior(){ if(cur>0){cur--;renderQ();}else{goScreen('s-inicio');} }
+function saltar(){ if(cur<34){cur++;renderQ();} }
+
+async function calcular(){
+  const nombre=document.getElementById('nom').value.trim()||'Estudiante';
+  const puntos=cats.map(cat=>({...cat,puntos:cat.qs.filter(n=>resp[n-1]==='V').length,max:cat.qs.length}));
+  const total=puntos.reduce((s,c)=>s+c.puntos,0);
+  const payload={
+    nombre,
+    fecha: new Date().toISOString(),
+    total_v: total,
+    resultados: JSON.stringify(puntos.map(c=>({nombre:c.full,puntos:c.puntos,max:c.max})))
+  };
+  try{
+    await fetch(API+'/guardar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    showToast('✓ Resultados guardados');
+  }catch(e){ showToast('Sin conexión — resultados no guardados'); }
+  mostrarRes(puntos,nombre);
+}
+
+function mostrarRes(puntos,nombre){
+  const sorted=[...puntos].sort((a,b)=>b.puntos-a.puntos);
+  document.getElementById('res-sub').textContent=nombre;
+  document.getElementById('res-grid').innerHTML=sorted.map((cat,i)=>{
+    const pct=Math.round((cat.puntos/cat.max)*100);
+    const isTop=i===0;
+    const badge=isTop?`<span style="font-size:10px;padding:2px 8px;border-radius:99px;background:${cat.bg};color:${cat.txt};margin-left:6px;">Principal</span>`:'';
+    return `<div class="res-cat fade-up${isTop?' top1':''}" style="${isTop?'border-color:'+cat.color+';':''};animation-delay:${i*.06}s">
+      <div class="res-cat-head">
+        <div class="res-icon" style="background:${cat.bg};color:${cat.txt};">${cat.lbl}</div>
+        <div>
+          <div class="res-name">${cat.full}${badge}</div>
+          <div class="res-sub">${pct}% · ${cat.puntos}/${cat.max}</div>
+        </div>
+      </div>
+      <div class="res-bar-bg"><div class="res-bar" style="width:${pct}%;background:${cat.color};"></div></div>
+    </div>`;
+  }).join('');
+  const top=sorted.filter(c=>c.puntos>=4);
+  const sob=sorted.filter(c=>c.puntos===c.max);
+  let txt='';
+  if(sob.length) txt+=`<strong>Inteligencia sobresaliente:</strong> ${sob.map(c=>c.full).join(', ')}. `;
+  if(top.length) txt+=`Tus fortalezas principales son <strong>${top.slice(0,3).map(c=>c.nombre).join(', ')}</strong>. ¡Aprovéchalas!`;
+  else txt+='Tus inteligencias están distribuidas de forma equilibrada.';
+  document.getElementById('res-summary').innerHTML=txt;
+  goScreen('s-res');
+}
+
+async function verHist(){
+  goScreen('s-hist');
+  const cont=document.getElementById('hist-content');
+  cont.innerHTML='<p class="hist-empty">Cargando...</p>';
+  try{
+    const res=await fetch(API+'/historial');
+    const data=await res.json();
+    if(!data.length){cont.innerHTML='<p class="hist-empty">Aún no hay resultados guardados.</p>';return;}
+    cont.innerHTML=data.map(item=>{
+      const fecha=new Date(item.fecha).toLocaleString('es-ES',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      let top3=[];
+      try{top3=JSON.parse(item.resultados).sort((a,b)=>b.puntos-a.puntos).slice(0,3);}catch(e){}
+      return `<div class="hist-card">
+        <div style="flex:1;">
+          <div class="hist-name">${item.nombre}</div>
+          <div class="hist-date">${fecha} · ${item.total_v} verdaderas</div>
+          <div class="hist-top3">${top3.map(c=>`<span class="hist-pill">${c.nombre} ${c.puntos}/${c.max}</span>`).join('')}</div>
+        </div>
+        <button class="del-btn" onclick="eliminar(${item.id},this)" title="Eliminar">×</button>
+      </div>`;
+    }).join('');
+  }catch(e){cont.innerHTML='<p class="hist-empty">Error al cargar el historial.</p>';}
+}
+
+async function eliminar(id,btn){
+  if(!confirm('¿Eliminar este resultado?'))return;
+  await fetch(API+'/eliminar/'+id,{method:'DELETE'});
+  btn.closest('.hist-card').remove();
+  showToast('Resultado eliminado');
+}
+
+function cerrarHist(){ goScreen('s-inicio'); }
+
+function reiniciar(){
+  resp.fill(null);
+  document.getElementById('nom').value='';
+  goScreen('s-inicio');
+}
+</script>
+</body>
+</html>
